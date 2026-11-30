@@ -1045,7 +1045,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   //   - 名單照「從外面看由左到右」寫；轉角圓弧只放一個，置中
   const LOGO_TH = 30, LOGO_MINGAP = 30;
   const LOGO_AR = { tcEn: 4.871, golden: 7.343, tsh: 5.127, tsx: 4.769, tcHosp: 5.083, tcCorp: 9.983, msft: 4.664, foxconn: 4.353, philips: 5.409, inventec: 3.263, goldenWord: 3.667 };   // Logo 寬高比（src/logos 裁掉透明邊後）
-  const LOGO_SCALE = { tcEn: 1.56, goldenWord: 1.25 };   // goldenWord：書法字筆畫細、留白多，放大 1.25 倍看起來才跟醫院名一樣大
+  const LOGO_SCALE = { tcEn: 1.56, goldenWord: 1.25, golden: 1.25 };   // goldenWord：書法字筆畫細、留白多，放大 1.25 倍看起來才跟醫院名一樣大
   //   // 2026-11-30 文董：天成醫療體系的字要跟其他同大 → 中文那行只佔 Logo 高度 64%，整個放大 1.56 倍，中文字就跟醫院名一樣高
   const LOGO_NAME = { tcEn: '天成醫療體系', golden: '金色年代 長照社團法人', tsh: '天晟醫院', tsx: '天祥醫院', tcHosp: '天成醫院', tcCorp: '天成醫療社團法人', msft: 'Microsoft', foxconn: '鴻海科技集團', philips: 'PHILIPS', inventec: '英業達集團', goldenWord: '金色年代' };
   function logoRow(pA, pB, keys, margin = 10) {
@@ -1074,7 +1074,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   // 往內折段（y1350，凹槽 → 轉角）
   logoRow([752, 1350], [1260, 1350], ['tsh', 'tsx', 'tcHosp']);
   // C3 大圖上方（y1410，西南圓角起點 → 凹槽前）
-  logoRow([SW_C[0], 1410], [722, 1410], ['tcCorp', 'golden']);
+  logoRow([SW_C[0], 1410], [722, 1410], ['tcEn', 'golden']);   // 2026-11-30 文董：C3 上方改成天成醫療體系、金色年代長照社團法人（拿掉天成醫療社團法人）
   logoRow(arcAt(SW_C, CR, 135), arcAt(SW_C, CR, 135), ['tcEn']);   // 西南圓角
   // 西邊（西北圓角起點 → 西南圓角起點）
   logoRow([FW, NW_C[1]], [FW, SW_C[1]], ['tsh', 'tsx', 'tcHosp', 'tcCorp']);
