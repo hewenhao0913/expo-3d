@@ -76,6 +76,7 @@
   #guide .g-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); font-size: 13.5px }
   #guide .g-head b { color: var(--gold) }
   #guide .g-head button { margin-left: auto; font-size: 12px; padding: 4px 9px }
+  #guide[hidden] { display: none }
   #guide.min .g-body { display: none }
   #guide.min .g-head { border-bottom: 0 }
   #guide .g-body { overflow-y: auto; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 14px }
@@ -1000,7 +1001,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   // 長照 BODYGO（v4）：握力肌力檢測（直式螢幕）、圓形洽談桌、AR 樂齡運動體感（橫式螢幕）、青埔模型、活動展示桌
   // 2026-11-23：螢幕和圓桌排成一排，整組移到 B5 牆面圖前（B5 x 1400–1770，置中），離牆一樣 1 米（y=220）
   monitor(1453, 220, 63, 110, 70, 0);    // 直式（握力肌力檢測）
-  roundTable(1558, 220, 40, 75);   // 2026-11-23：兩張展示桌換成 1 張圓形洽談桌（不放椅子）
+  // 2026-11-30：B5 前的圓桌改成兩張短桌（寬各 50、深 60、高 75），中間留 20 公分
+  deskBox(1498, 1548, 190, 250, 75, MAT.white); deskBox(1568, 1618, 190, 250, 75, MAT.white);
   monitor(1693, 220, 110, 63, 95, 0);    // 橫式（AR 樂齡體感）
   // 長照區前面空地：圓形洽談桌＋ 4 椅（2026-11-23）
   roundTable(1390, 460, 40, 75);
@@ -1012,26 +1014,27 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   // 精準大健康（v4）
   // 2026-11-23：C2 前的展示桌換成圓形洽談桌（不放椅子），乳房衛教模型放在圓桌上
-  roundTable(118, 1035, 40, 75);
+  // 2026-11-30：圓桌改成長桌 200×70×75，沿著 C2 牆擺、離牆約 30 公分（不貼牆），乳房模型放在長桌中間
+  deskBox(100, 170, 935, 1135, 75, MAT.white);
   { // 乳房衛教模型（平放在桌上，乳房朝上）：白色底座＋膚色胸部模型，底座前緣粉紅線
     const SKIN = new T.MeshStandardMaterial({ color: 0xf0c4a4, roughness: 0.6 });
-    block(94, 142, 1008, 1062, 75, 78, MAT.white);                 // 底座
-    block(100, 136, 1012, 1058, 78, 84, SKIN);                     // 胸部模型（平躺）
+    block(111, 159, 1008, 1062, 75, 78, MAT.white);                 // 底座
+    block(117, 153, 1012, 1058, 78, 84, SKIN);                     // 胸部模型（平躺）
     [1024, 1046].forEach(y => {
       const b = new T.Mesh(new T.SphereGeometry(m(10), 24, 16, 0, Math.PI * 2, 0, Math.PI / 2), SKIN);
-      b.position.set(wx(118), m(84), wz(y)); b.castShadow = true; G.furniture.add(b);
+      b.position.set(wx(135), m(84), wz(y)); b.castShadow = true; G.furniture.add(b);
       const n = new T.Mesh(new T.SphereGeometry(m(1.6), 12, 8), new T.MeshStandardMaterial({ color: 0xc98a78, roughness: 0.6 }));
-      n.position.set(wx(118), m(94), wz(y)); G.furniture.add(n);
+      n.position.set(wx(135), m(94), wz(y)); G.furniture.add(n);
     });
-    facePlane([142.5, 1062], [142.5, 1008], 75.5, 77.5, MAT_PINK_LINE, G.furniture);   // 底座前緣粉紅線
+    facePlane([159.5, 1062], [159.5, 1008], 75.5, 77.5, MAT_PINK_LINE, G.furniture);   // 底座前緣粉紅線
   }
   // 乳房區前面空地：圓形洽談桌＋ 4 椅（2026-11-23）
   roundTable(300, 1050, 40, 75);
   [45, 135, 225, 315].forEach(d => { const t = d * Math.PI / 180; chairToward(300 + 68 * Math.cos(t), 1050 + 68 * Math.sin(t), 300, 1050, MAT.chairWhite); });
-  deskBox(410, 510, 1252, 1322, 90, MAT.white); deskBox(510, 610, 1252, 1322, 90, MAT.white);   // 展示活動桌 200×70（印表機）＋ 2 椅
-  block(560, 600, 1265, 1300, 90, 108, MAT.chairWhite); block(565, 595, 1270, 1295, 108, 110, MAT.black);
-  block(440, 485, 1272, 1300, 90, 92, MAT.black);
-  [485, 545].forEach(x => chair(x, 1356, [0, -1], MAT.chairWhite));
+  // 2026-11-30：展示活動桌 200×70（印表機）改成靠 C1 牆擺，兩張椅子拿掉
+  deskBox(410, 510, 1326, 1396, 90, MAT.white); deskBox(510, 610, 1326, 1396, 90, MAT.white);
+  block(560, 600, 1339, 1374, 90, 108, MAT.chairWhite); block(565, 595, 1344, 1369, 108, 110, MAT.black);
+  block(440, 485, 1346, 1374, 90, 92, MAT.black);
   // C1「自律神經檢測」那段前面：圓形洽談桌（直徑 80）＋ 4 椅，跟中央洽談區同款（2026-11-22）
   roundTable(215, 1270, 40, 75);
   [45, 135, 225, 315].forEach(d => { const t = d * Math.PI / 180; chairToward(215 + 68 * Math.cos(t), 1270 + 68 * Math.sin(t), 215, 1270, MAT.chairWhite); });
