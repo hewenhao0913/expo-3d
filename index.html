@@ -991,6 +991,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   facePlane([75.5, 398], [75.5, 268], 111, 188, cropMat('A1', .545, .757, 271 / 886, 521 / 886, .35), G.furniture);
   // 電子白板（55 吋螢幕）前面：圓形洽談桌（直徑 80）＋ 2 椅（2026-11-23 由 4 椅改 2 椅）
   // 2026-11-30：這組圓桌＋ 2 椅拿掉
+  // 2026-11-30：AI 醫療區改放兩組洽談圓桌（直徑 80）＋各 4 椅，一前一後錯開
+  roundTable(250, 330, 40, 75);
+  [45, 135, 225, 315].forEach(d => { const t = d * Math.PI / 180; chairToward(250 + 68 * Math.cos(t), 330 + 68 * Math.sin(t), 250, 330, MAT.chairWhite); });
+  roundTable(450, 540, 40, 75);
+  [45, 135, 225, 315].forEach(d => { const t = d * Math.PI / 180; chairToward(450 + 68 * Math.cos(t), 540 + 68 * Math.sin(t), 450, 540, MAT.chairWhite); });
   // A2 牆面 y=121，視線朝北；a 端 x=70 是海報左邊
   // 2026-11-27：A2 換新版（英業達移到 B2），左邊多一台 65 吋 TV 電子白板，90 秒直立螢幕往左移
   block(112, 277, 121, 125, 109, 191, MAT.black);                                                   // 65 吋 TV 電子白板（海報 u .079–.391）
@@ -1004,6 +1009,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   // 2026-11-30：B5 前的圓桌改成兩張短桌（寬各 50、深 60、高 75），中間留 20 公分
   deskBox(1498, 1548, 190, 250, 75, MAT.white); deskBox(1568, 1618, 190, 250, 75, MAT.white);
   monitor(1693, 220, 110, 63, 95, 0);    // 橫式（AR 樂齡體感）
+  // 2026-11-30：長照區再加一組洽談圓桌＋ 4 椅（B1 青埔壹號苑牆前、模型右上方）
+  roundTable(1150, 290, 40, 75);
+  [45, 135, 225, 315].forEach(d => { const t = d * Math.PI / 180; chairToward(1150 + 68 * Math.cos(t), 290 + 68 * Math.sin(t), 1150, 290, MAT.chairWhite); });
   // 長照區前面空地：圓形洽談桌＋ 4 椅（2026-11-23）
   roundTable(1390, 460, 40, 75);
   [45, 135, 225, 315].forEach(d => { const t = d * Math.PI / 180; chairToward(1390 + 68 * Math.cos(t), 460 + 68 * Math.sin(t), 1390, 460, MAT.chairWhite); });
