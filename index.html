@@ -101,7 +101,13 @@
   .d-tools { margin: 8px 0 0 }
   :is(#guide, #lightbox) button.d-sayall, button.d-sayall { width: auto; height: auto; border: 1px solid var(--gold); background: rgba(201,165,90,.15); color: #e8d3a3; border-radius: 999px; padding: 5px 12px; font-size: 12.5px }
   :is(#guide, #lightbox) button.d-say.on, :is(#guide, #lightbox) button.d-sayall.on { background: var(--gold); color: #1b1405 }
-  .no-tts .d-say, .no-tts .d-sayall, .no-tts .d-tools { display: none }
+  .no-tts .d-say, .no-tts .d-sayall, .no-tts .d-tools, .tts-off .d-say, .tts-off .d-sayall, .tts-off .d-tools, .no-tts .tts-toggle { display: none }
+  #guide .g-head button.tts-toggle { margin-left: auto; width: 30px; height: 30px; padding: 0; border-radius: 50%; justify-content: center; font-size: 15px; border-color: var(--gold) }
+  #guide .g-head button[data-g] { margin-left: 6px }
+  :is(#guide, #lightbox) button.tts-toggle.on { background: rgba(201,165,90,.2); color: inherit; border-color: var(--gold) }
+  #lightbox button.tts-toggle { margin-left: auto; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--gold); font-size: 17px }
+  #opts button.tts-toggle::before { display: none }
+  #opts button.tts-toggle .ic { font-size: 14px }
   .d-num, .d-pin {
     flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--gold); color: #1b1405; font-weight: 700;
     font-size: 13px; display: grid; place-items: center; font-variant-numeric: tabular-nums;
@@ -138,7 +144,11 @@
     #opts button { font-size: 12px; padding: 5px 8px }
     #help, #legend { display: none }
     #guide { top: auto; bottom: calc(80px + env(safe-area-inset-bottom, 0px)); left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px)); width: auto; max-height: 42% }
-    #lightbox .lb-body { flex-direction: column; align-items: center; overflow-y: auto }
+    #lightbox { justify-content: flex-start; padding: 12px 12px 16px }
+    #lightbox .lb-head { width: 100%; flex: none; font-size: 12.5px }
+    #lightbox .lb-body { flex-direction: column; align-items: center; justify-content: flex-start; width: 100%; flex: 1 1 auto; overflow-y: auto }
+    #lightbox .lb-fig { flex: none }
+    #lightbox .lb-fig img, #lightbox .lb-fig:has(.d-pin) img { max-height: 55vh }
     #lightbox .lb-desc { width: 100%; max-height: none }
     #toast { bottom: calc(80px + env(safe-area-inset-bottom, 0px)) }
   }
@@ -183,11 +193,12 @@
   <button data-t="posters" class="on" aria-pressed="true">牆面大圖</button>
   <button data-t="column" class="on" aria-pressed="true">大會柱子</button>
   <button data-t="plan" aria-pressed="false">疊平面圖</button>
+  <button class="tts-toggle" aria-pressed="true"><span class="ic">🔊</span>語音解說</button>
   <button id="fs">全螢幕</button>
 </div>
 
 <div class="panel" id="legend">
-  <b>看原圖</b>　點一下牆面，另開視窗顯示整張原圖與解說。<br><b>換大圖</b>　雙擊牆面選圖，或把圖片拖到牆上預覽。金色標籤是牆面編號。
+  <b>看原圖</b>　點一下牆面，另開視窗顯示整張原圖與解說（語音開著會自動朗讀）。<br><b>換大圖</b>　雙擊牆面選圖，或把圖片拖到牆上預覽。金色標籤是牆面編號。
 </div>
 
 <aside class="panel" id="guide" hidden aria-label="解說重點"></aside>
@@ -1632,25 +1643,111 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const descList = items => `${SAY_ALL}<ol class="d-list">${numbered(items).map(({ d, n }) => d.lead
     ? `<li class="d-lead"><div><div class="d-head"><h3>${esc(d.title || '')}</h3>${sayBtn(sayOf(d))}</div>${paras(d.text)}</div></li>`
     : `<li><span class="d-num">${n}</span><div><div class="d-head"><h3>${esc(d.title || '')}</h3>${sayBtn(sayOf(d))}</div>${paras(d.text)}</div></li>`).join('')}</ol>`;
-  // 朗讀程式：主畫面和另開的原圖視窗共用同一段（字串形式，才能塞進新視窗）
-  const TTS_JS = `(function(){var ss=window.speechSynthesis;
-if(!ss||!window.SpeechSynthesisUtterance){document.documentElement.classList.add('no-tts');window.ttsStop=function(){};return;}
-var q=[],btn=null,cur=null;
-function pick(){var v=ss.getVoices(),i;for(i=0;i<v.length;i++)if(/zh[-_]TW/i.test(v[i].lang))return v[i];
-for(i=0;i<v.length;i++)if(/zh[-_](HK|Hant)/i.test(v[i].lang))return v[i];for(i=0;i<v.length;i++)if(/^zh/i.test(v[i].lang))return v[i];return null;}
-function reset(){if(btn){btn.classList.remove('on');btn.textContent=btn.getAttribute('data-label');}btn=null;}
-function stop(){q=[];cur=null;try{ss.cancel();}catch(e){}reset();}
-function next(){if(!q.length){cur=null;reset();return;}var u=new SpeechSynthesisUtterance(q.shift());u.lang='zh-TW';var v=pick();if(v)u.voice=v;u.rate=1;
-u.onend=u.onerror=function(){if(cur===u)next();};cur=u;ss.speak(u);}
-function chunks(t){return String(t).replace(/([。！？!?；\\n])/g,'$1|~|').split('|~|').map(function(x){return x.trim();}).filter(Boolean);}
-function play(texts,b){var same=(btn===b);stop();if(same)return;btn=b;b.classList.add('on');b.textContent=b.classList.contains('d-sayall')?'■ 停止播放':'■';
-texts.forEach(function(t){q=q.concat(chunks(t));});next();}
-window.ttsStop=stop;
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.d-say,.d-sayall');if(!b)return;e.stopPropagation();var texts;
-if(b.classList.contains('d-sayall')){var box=b.closest('[data-tts]')||document;texts=[].map.call(box.querySelectorAll('.d-say'),function(x){return x.getAttribute('data-say');});}
-else texts=[b.getAttribute('data-say')];play(texts,b);},true);
-addEventListener('pagehide',stop);})();`;
-  new Function(TTS_JS)();
+  // ---------- 語音朗讀（瀏覽器內建）：整個網站共用一個朗讀器，另開的原圖視窗也用它 ----------
+  //   - 挑最自然的中文語音：Edge 的 Natural／Online、Apple 的 Premium／Enhanced、Google 國語優先，台灣中文優先
+  //   - 唸之前把書面符號改成口語（『』拿掉、——／（）／： 變停頓、＋ 唸「加」、1. 唸「第一」…），一句一句唸，停頓比較自然
+  //   - 聲音開關（🔊／🔇）記在這台裝置；開著時，打開大圖會自動朗讀整面解說
+  const TTS = (() => {
+    const ss = window.speechSynthesis, ok = !!(ss && window.SpeechSynthesisUtterance);
+    let q = [], btn = null, cur = null, on = true, voice = null;
+    const hooks = new Set();
+    try { on = localStorage.getItem('expo3d-voice') !== 'off'; } catch (e) {}
+    const score = v => {
+      const n = `${v.name} ${v.voiceURI}`; let s;
+      if (/zh[-_]TW/i.test(v.lang)) s = 30; else if (/zh[-_](HK|Hant)/i.test(v.lang)) s = 10; else if (/^(zh|cmn)/i.test(v.lang)) s = 0; else return -1;
+      if (/Natural|Neural/i.test(n)) s += 100; else if (/Online/i.test(n)) s += 90;
+      if (/Premium|高品質/i.test(n)) s += 80;
+      if (/Enhanced|增強/i.test(n)) s += 60;
+      if (/Google/i.test(n)) s += 40;
+      if (/Mei-?Jia|美佳|HsiaoChen|曉臻|HsiaoYu|Yating|雅婷/i.test(n)) s += 5;
+      return s;
+    };
+    const pick = () => {
+      if (voice) return voice;
+      let bs = -1; (ss.getVoices() || []).forEach(v => { const sc = score(v); if (sc > bs) { bs = sc; voice = v; } });
+      return voice;
+    };
+    if (ok && ss.addEventListener) ss.addEventListener('voiceschanged', () => { voice = null; });
+    const CN = '零一二三四五六七八九';
+    const spoken = t => String(t)
+      .replace(/^\s*(\d)[.、]\s*/gm, (m, d) => `第${CN[d]}，`)
+      .replace(/[『』「」【】〔〕]/g, '')
+      .replace(/\s*[—–]+\s*/g, '，')
+      .replace(/\s*[＋+]\s*/g, '加')
+      .replace(/[・／/]/g, '、')
+      .replace(/(\d),(?=\d{3})/g, '$1')
+      .replace(/°\s*C/g, '度')
+      .replace(/GLP-1/g, 'GLP 1')
+      .replace(/\s*[（(]\s*([^（）()]*?)\s*[）)]\s*/g, (m, x) => x.length <= 5 ? ` ${x} ` : `，${x}，`)   // 短括號（家、ESG）接著唸，長括號前後停頓
+      .replace(/：/g, '，')
+      .replace(/，+(?=[。！？；，、\n]|$)/gm, '')
+      .replace(/^，+/gm, '');
+    const chunks = t => {
+      const out = [];
+      spoken(t).replace(/([。！？!?；\n])/g, '$1\u0001').split('\u0001').map(x => x.trim()).filter(Boolean).forEach(x => {
+        if (x.length <= 100) { out.push(x); return; }
+        let buf = '';
+        x.replace(/(，)/g, '$1\u0001').split('\u0001').forEach(p => { if (buf && (buf + p).length > 80) { out.push(buf); buf = ''; } buf += p; });
+        if (buf) out.push(buf);
+      });
+      return out.filter(x => /[\p{L}\p{N}]/u.test(x));
+    };
+    const reset = () => { if (btn) { btn.classList.remove('on'); btn.textContent = btn.dataset.label; } btn = null; };
+    const stop = () => { q = []; cur = null; if (ok) { try { ss.cancel(); } catch (e) {} } reset(); };
+    const next = () => {
+      if (!q.length) { cur = null; reset(); return; }
+      const u = new SpeechSynthesisUtterance(q.shift());
+      const v = pick(); u.lang = v ? v.lang : 'zh-TW'; if (v) u.voice = v;
+      u.rate = 1; u.pitch = 1;
+      u.onend = u.onerror = () => { if (cur === u) next(); };
+      cur = u; ss.speak(u);
+    };
+    const play = (texts, b) => {
+      if (!ok || !on) return;
+      const same = b && btn === b, busy = ss.speaking || ss.pending;
+      stop(); if (same) return;
+      btn = b || null;
+      if (b) { b.classList.add('on'); b.textContent = b.classList.contains('d-sayall') ? '■ 停止播放' : '■'; }
+      texts.forEach(t => { q = q.concat(chunks(t)); });
+      if (busy) setTimeout(next, 80); else next();   // 剛 cancel 完立刻 speak，有些瀏覽器會吃掉第一句
+    };
+    const sync = () => hooks.forEach(h => { try { h(on); } catch (e) { hooks.delete(h); } });
+    const setOn = v => { on = v; try { localStorage.setItem('expo3d-voice', v ? 'on' : 'off'); } catch (e) {} if (!v) stop(); sync(); };
+    return { ok, get on() { return on; }, play, stop, setOn, sync, hook(h) { hooks.add(h); h(on); } };
+  })();
+  window.ttsStop = TTS.stop;
+  // 讓某個頁面（主畫面或另開的原圖視窗）的 🔊、全部播放、聲音開關按鈕都接到朗讀器
+  function bindTTS(doc) {
+    const root = doc.documentElement;
+    TTS.hook(v => {
+      if (!doc.defaultView || doc.defaultView.closed) throw 0;   // 視窗關了就不再更新
+      root.classList.toggle('no-tts', !TTS.ok); root.classList.toggle('tts-off', !v);
+      doc.querySelectorAll('.tts-toggle').forEach(b => {
+        b.classList.toggle('on', v); b.setAttribute('aria-pressed', v);
+        b.title = v ? '語音解說：開（按一下關掉聲音）' : '語音解說：關（按一下開啟聲音）';
+        const ic = b.querySelector('.ic'); if (ic) ic.textContent = v ? '🔊' : '🔇'; else b.textContent = v ? '🔊' : '🔇';
+      });
+    });
+    doc.addEventListener('click', e => {
+      const b = e.target.closest && e.target.closest('.d-say,.d-sayall,.tts-toggle'); if (!b) return;
+      e.stopPropagation();
+      if (b.classList.contains('tts-toggle')) {
+        TTS.setOn(!TTS.on);
+        if (TTS.on) {   // 在大圖畫面打開聲音 → 直接從頭唸這張圖的解說
+          const scope = b.closest('#lightbox') || (doc !== document ? doc : null);
+          const all = scope && scope.querySelector('.d-sayall');
+          if (all) TTS.play([...(all.closest('[data-tts]') || scope).querySelectorAll('.d-say')].map(x => x.dataset.say), all);
+        }
+        return;
+      }
+      const texts = b.classList.contains('d-sayall')
+        ? [...(b.closest('[data-tts]') || doc).querySelectorAll('.d-say')].map(x => x.dataset.say) : [b.dataset.say];
+      TTS.play(texts, b);
+    }, true);
+  }
+  bindTTS(document);
+  const VOICE_BTN = `<button type="button" class="tts-toggle" aria-label="語音解說開關">🔊</button>`;
+  const PREFER_LB = matchMedia('(pointer: coarse)').matches;   // 手機平板：大圖在同一頁放大（語音才穩、回上一頁也直覺）
   const descPins = items => numbered(items).map(({ d, n }) => !d.lead && d.at
     ? `<span class="d-pin" data-u="${+d.at[0] || 0}" data-v="${+d.at[1] || 0}">${n}</span>` : '').join('');
   // 編號圓圈依圖片實際顯示位置擺放（圖片縮放、切換原尺寸後都對得上）
@@ -1661,7 +1758,7 @@ p.style.left=(img.offsetLeft+p.dataset.u*img.offsetWidth)+'px';p.style.top=(img.
     const title = `${f.code}　${f.zone}・${f.name}（${f.w} × ${f.h} cm）`;
     const items = descOf(f);
     let win = null;
-    try { win = window.open('', '_blank'); } catch (err) { win = null; }
+    if (!PREFER_LB) try { win = window.open('', '_blank'); } catch (err) { win = null; }
     if (win && win.document) {
       win.document.write(`<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
 <style>html,body{margin:0;background:#15181d;color:#e8ecf2;font:14px/1.5 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}
@@ -1669,6 +1766,8 @@ header{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;
 #back{flex:none;font:inherit;font-weight:700;color:#1b1405;background:#c9a55a;border:0;border-radius:999px;padding:7px 16px;cursor:pointer}
 #back:hover{background:#d9b26a}header .t{min-width:0}
 header span{color:#9aa4b2;margin-left:8px}
+.tts-toggle{flex:none;margin-left:auto;width:40px;height:40px;border-radius:50%;border:1px solid #c9a55a;background:transparent;color:#c9a55a;font-size:18px;cursor:pointer;padding:0}
+.tts-toggle.on{background:rgba(201,165,90,.18)}.no-tts .tts-toggle{display:none}
 main{display:flex;gap:20px;justify-content:center;align-items:flex-start;padding:16px}
 .fig{position:relative;flex:0 1 auto;min-width:0;max-width:100%;overflow:auto;padding-top:${items.some(d => d.at) ? 48 : 0}px}
 img{display:block;max-width:100%;max-height:calc(100vh - ${items.some(d => d.at) ? 128 : 80}px);object-fit:contain;cursor:zoom-in;box-shadow:0 6px 30px rgba(0,0,0,.5)}
@@ -1682,25 +1781,28 @@ aside h2{margin:0 0 4px;font-size:15px;color:#c9a55a}aside .hint{margin:0;color:
 .d-head{display:flex;align-items:flex-start;gap:8px}.d-head h3{flex:1;min-width:0}
 .d-say{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid rgba(201,165,90,.7);background:transparent;color:#c9a55a;font-size:14px;cursor:pointer;padding:0}
 .d-tools{margin:10px 0 0}.d-sayall{border:1px solid #c9a55a;background:rgba(201,165,90,.15);color:#e8d3a3;border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer}
-.d-say.on,.d-sayall.on{background:#c9a55a;color:#1b1405}.no-tts .d-say,.no-tts .d-sayall,.no-tts .d-tools{display:none}
+.d-say.on,.d-sayall.on{background:#c9a55a;color:#1b1405}.no-tts .d-say,.no-tts .d-sayall,.no-tts .d-tools,.tts-off .d-say,.tts-off .d-sayall,.tts-off .d-tools{display:none}
 .d-num,.d-pin{flex:none;width:26px;height:26px;border-radius:50%;background:#c9a55a;color:#1b1405;font-weight:700;font-size:14px;display:grid;place-items:center}
 .d-pin{position:absolute;left:-99px;width:32px;height:32px;font-size:16px;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.5);pointer-events:none}
 .d-pin::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-5px;border:5px solid transparent;border-top-color:#fff;border-bottom:0}
 @media (max-width:900px){main{flex-direction:column;align-items:stretch}aside{width:auto;max-height:none}img{max-height:70vh}}</style></head>
-<body><header><button id="back" type="button">← 回 3D 展場</button><div class="t">${esc(title)}<span>點圖片可切換原尺寸</span></div></header><main><div class="fig"><img src="${f.src}" alt="${esc(f.name)}">${descPins(items)}</div>${items.length
-        ? `<aside data-tts><h2>解說重點</h2><p class="hint">圖上的金色編號對應下方說明・按 🔊 可語音朗讀</p>${descList(items)}</aside>` : ''}</main>
-<script>${TTS_JS}${PLACE_PINS}var fig=document.querySelector('.fig'),img=fig.querySelector('img');
+<body><header><button id="back" type="button">← 回 3D 展場</button><div class="t">${esc(title)}<span>點圖片可切換原尺寸</span></div>${items.length ? VOICE_BTN : ''}</header><main><div class="fig"><img src="${f.src}" alt="${esc(f.name)}">${descPins(items)}</div>${items.length
+        ? `<aside data-tts><h2>解說重點</h2><p class="hint">圖上的金色編號對應下方說明・右上角 🔊／🔇 開關語音</p>${descList(items)}</aside>` : ''}</main>
+<script>${PLACE_PINS}var fig=document.querySelector('.fig'),img=fig.querySelector('img');
 img.onclick=function(){img.classList.toggle('full');placePins(fig);};img.onload=function(){placePins(fig);};
 addEventListener('resize',function(){placePins(fig);});if(img.complete)placePins(fig);
 document.getElementById('back').onclick=function(){try{if(opener&&!opener.closed)opener.focus();}catch(e){}window.close();
 setTimeout(function(){if(history.length>1)history.back();else alert('請切回原本的 3D 展場分頁');},300);};<\/script></body></html>`);
       win.document.close();
+      bindTTS(win.document);
+      win.addEventListener('pagehide', () => TTS.stop());
+      if (TTS.on && items.length) TTS.play(items.map(sayOf), win.document.querySelector('.d-sayall'));   // 聲音開著 → 自動朗讀
     } else showLightbox(f, title);   // 瀏覽器擋掉新視窗時，改在頁面上放大顯示
   }
   function showLightbox(f, title) {
     const items = descOf(f);
     const box = document.createElement('div'); box.id = 'lightbox';
-    box.innerHTML = `<div class="lb-head"><button class="lb-back" type="button">← 回 3D 展場</button><span>${esc(title)}</span><button aria-label="關閉">✕</button></div><div class="lb-body"><div class="lb-fig"><img src="${f.src}" alt="${esc(f.name)}">${descPins(items)}</div>${items.length
+    box.innerHTML = `<div class="lb-head"><button class="lb-back" type="button">← 回 3D 展場</button><span>${esc(title)}</span>${items.length ? VOICE_BTN : ''}<button aria-label="關閉">✕</button></div><div class="lb-body"><div class="lb-fig"><img src="${f.src}" alt="${esc(f.name)}">${descPins(items)}</div>${items.length
       ? `<div class="lb-desc" data-tts><h2>解說重點</h2>${descList(items)}</div>` : ''}</div>`;
     const close = () => { window.ttsStop(); box.remove(); removeEventListener('keydown', onKey); removeEventListener('resize', place); };
     const onKey = ev => { if (ev.key === 'Escape') close(); };
@@ -1709,6 +1811,8 @@ setTimeout(function(){if(history.length>1)history.back();else alert('請切回�
     addEventListener('keydown', onKey); addEventListener('resize', place);
     document.body.appendChild(box);
     const img = fig.querySelector('img'); img.onload = place; if (img.complete) place();
+    TTS.sync();
+    if (TTS.on && items.length) TTS.play(items.map(sayOf), box.querySelector('.d-sayall'));   // 聲音開著 → 自動朗讀
   }
 
   // ---------- 解說卡：從左上角走進某區時，右側自動跳出該區大圖的說明 ----------
@@ -1722,9 +1826,9 @@ setTimeout(function(){if(history.length>1)history.back();else alert('請切回�
     document.body.classList.toggle('guiding', faces.length + intro.length > 0);
     if (!faces.length && !intro.length) { guide.hidden = true; return; }
     const label = title || zones.join('・');
-    guide.innerHTML = `<div class="g-head"><b>${esc(label)}</b>解說重點<button type="button" data-g="min" aria-expanded="true">收起</button></div><div class="g-body">${intro.map(z => `<section class="g-intro" data-tts><div class="d-head"><h3>${esc(z.title || '')}</h3>${sayBtn(sayOf(z))}</div>${paras(z.text)}</section>`).join('')}${faces.map(f =>
+    guide.innerHTML = `<div class="g-head"><b>${esc(label)}</b>解說重點${VOICE_BTN}<button type="button" data-g="min" aria-expanded="true">收起</button></div><div class="g-body">${intro.map(z => `<section class="g-intro" data-tts><div class="d-head"><h3>${esc(z.title || '')}</h3>${sayBtn(sayOf(z))}</div>${paras(z.text)}</section>`).join('')}${faces.map(f =>
       `<section data-tts><button type="button" class="g-wall" data-code="${f.code}">${f.src ? `<img src="${f.src}" alt="">` : ''}<span><b>${f.code}</b>　${esc(f.name)}<small>點這裡看大圖（圖上有編號）</small></span></button>${descList(descOf(f))}</section>`).join('')}</div>`;
-    guide.classList.remove('min'); guide.hidden = false;
+    guide.classList.remove('min'); guide.hidden = false; TTS.sync();
   }
   guide.addEventListener('click', e => {
     const t = e.target.closest('button'); if (!t) return;
