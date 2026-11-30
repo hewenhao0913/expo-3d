@@ -978,8 +978,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     return new T.MeshStandardMaterial({ map: t, roughness: 0.35, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: glow || 0.25 });
   }
   // 2026-11-23：A2 牆前的兩張平台桌（含印表機）換成圓形洽談桌（直徑 80）＋ 2 椅，不擋 65 吋螢幕
-  roundTable(230, 250, 40, 75);
-  [0, 180].forEach(d => { const t = d * Math.PI / 180; chairToward(230 + 68 * Math.cos(t), 250 + 68 * Math.sin(t), 230, 250, MAT.chairWhite); });
+  // 2026-11-30：A2 徐光漢副院長海報前的圓桌＋ 2 椅 → 長桌 100×60×75 靠 A2 牆，椅子拿掉
+  deskBox(180, 280, 124, 184, 75, MAT.white);
   // A1 牆面 x=71，視線朝西；a 端 y=730 是海報左邊
   // 2026-11-25：A1 換新版海報（左邊加顯微影像系統），床頭卡和 Hospital TV 跟著移到新海報上畫的位置，電視下桌台一起移
   // 2026-11-27：A1 再換新版（左邊改成 3D 導航顯微脊椎微創手術），床頭卡、Hospital TV、桌台再跟著海報移
@@ -1014,8 +1014,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   // 精準大健康（v4）
   // 2026-11-23：C2 前的展示桌換成圓形洽談桌（不放椅子），乳房衛教模型放在圓桌上
-  // 2026-11-30：圓桌改成長桌 200×70×75，沿著 C2 牆擺、離牆約 30 公分（不貼牆），乳房模型放在長桌中間
-  deskBox(100, 170, 935, 1135, 75, MAT.white);
+  // 2026-11-30：圓桌改成長桌 100×70×75，沿著 C2 牆擺、離牆約 30 公分（不貼牆），乳房模型放在長桌中間
+  deskBox(100, 170, 985, 1085, 75, MAT.white);
   { // 乳房衛教模型（平放在桌上，乳房朝上）：白色底座＋膚色胸部模型，底座前緣粉紅線
     const SKIN = new T.MeshStandardMaterial({ color: 0xf0c4a4, roughness: 0.6 });
     block(111, 159, 1008, 1062, 75, 78, MAT.white);                 // 底座
