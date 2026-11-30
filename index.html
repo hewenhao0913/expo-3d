@@ -1054,11 +1054,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   //   西外（由北往南）：西北圓角 天成 → 中壢天晟醫院 → 天祥醫院 → 楊梅天成醫院 → 天成醫療社團法人
   //   內圈金字標語（沿北邊、東邊內側一路接著讀）
   // 舞台圓弧外側（圓弧每 1 度約 7.5 公分；飛利浦延伸到圓弧南端那小段直線）
-  ringSign(...arcAt(FC, FR, 94), 120, OUT, 'logo', 'philips', 'PHILIPS');
-  ringSign(...arcAt(FC, FR, 75.3), 130, OUT, 'logo', 'foxconn', '鴻海科技集團');
-  ringSign(...arcAt(FC, FR, 47.3), 260, OUT, 'logo', 'tcEn', '天成醫療體系');
-  ringSign(...arcAt(FC, FR, 20), 120, OUT, 'logo', 'msft', 'Microsoft');
-  ringSign(...arcAt(FC, FR, 2), 120, OUT, 'logo', 'inventec', '英業達集團');
+  // 2026-11-30 文董：飛利浦、英業達不要被兩端的牆板擋到 → LED 斜牆兩端（0°、88.7°）會穿出楣板，五個 Logo 全收在 4°～85.6° 之間
+  ringSign(...arcAt(FC, FR, 77.6), 120, OUT, 'logo', 'philips', 'PHILIPS');
+  ringSign(...arcAt(FC, FR, 61.5), 105, OUT, 'logo', 'foxconn', '鴻海科技集團');
+  ringSign(...arcAt(FC, FR, 42.5), 165, OUT, 'logo', 'tcEn', '天成醫療體系');
+  ringSign(...arcAt(FC, FR, 23.1), 110, OUT, 'logo', 'msft', 'Microsoft');
+  ringSign(...arcAt(FC, FR, 9.3), 80, OUT, 'logo', 'inventec', '英業達集團');
   // 南側外：西南圓角、老闆那面牆上方（y1410）、往內折段（y1350），由西往東
   ringSign(...arcAt(SW_C, CR, 135), 300, OUT, 'logo', 'tcEn', '天成醫療體系');
   ringSign(445, 1410, 230, OUT, 'logo', 'tcCorp', '天成醫療社團法人');   // C3 大圖正上方（2026-11-30 文董：社團法人放原本微軟的位置，接金色年代）
