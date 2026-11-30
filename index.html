@@ -857,13 +857,23 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }
   const OUT = -1, IN = 1;
   const arcAt = (c, r, deg) => { const t = deg * Math.PI / 180; return [c[0] + r * Math.cos(t), c[1] + r * Math.sin(t)]; };
-  // 依 v4 廠商圖（2026-11-20）
+  // 2026-11-30 依新版楣板圖（A–N 標示）：
+  //   北外（由西往東）：NW 圓角 天成 → PHILIPS → 天晟醫院 → Microsoft → 金色招牌 天成 → 鴻海 → 金色年代 → PHILIPS → 英業達 → 東北角
+  //   東外（由北往南）：Microsoft → 鴻海 → 金色年代 → 金色招牌 天成（不變）
+  //   舞台圓弧：Happiness／天成／Health（不變）；南內折段：Microsoft → 鴻海 → 金色年代（不變）
+  //   老闆那面牆上方 y1410（由東往西）：天晟醫院 → 英業達；SW 圓角 天成
+  //   西外（由南往北）：PHILIPS → Microsoft → 金色年代 → 鴻海 → 英業達 → NW 圓角
+  //   內側只留「AI智慧醫療　醫養合一大健康」金字（原本 AI 區內側的 PHILIPS、英業達拿掉）
   // 北側外（由西往東）
   ringSign(...arcAt(NW_C, CR, 225), 300, OUT, 'logo', 'tcEn', '天成醫療體系');
-  ringSign(1000, 110, 380, OUT, 'goldbox', '天成醫療體系', 'Ten-Chen Medical Group');
-  ringSign(1280, 110, 150, OUT, 'logo', 'msft', 'Microsoft');
-  ringSign(1465, 110, 180, OUT, 'logo', 'foxconn', '鴻海科技集團');
-  ringSign(1670, 110, 200, OUT, 'logo', 'golden', '金色年代 長照機構');
+  ringSign(445, 110, 140, OUT, 'logo', 'philips', 'PHILIPS');
+  ringSign(615, 110, 170, OUT, 'ink', '天晟醫院');
+  ringSign(790, 110, 130, OUT, 'logo', 'msft', 'Microsoft');
+  ringSign(1030, 110, 280, OUT, 'goldbox', '天成醫療體系', 'Ten-Chen Medical Group');
+  ringSign(1255, 110, 150, OUT, 'logo', 'foxconn', '鴻海科技集團');
+  ringSign(1430, 110, 170, OUT, 'logo', 'golden', '金色年代 長照機構');
+  ringSign(1590, 110, 120, OUT, 'logo', 'philips', 'PHILIPS');
+  ringSign(1715, 110, 120, OUT, 'logo', 'inventec', '英業達集團');
   // 東側外（由北往南）
   ringSign(FE, 185, 150, OUT, 'logo', 'msft', 'Microsoft');
   ringSign(FE, 360, 180, OUT, 'logo', 'foxconn', '鴻海科技集團');
@@ -877,16 +887,17 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   ringSign(1185, 1350, 140, OUT, 'logo', 'msft', 'Microsoft');
   ringSign(1020, 1350, 170, OUT, 'logo', 'foxconn', '鴻海科技集團');
   ringSign(830, 1350, 180, OUT, 'logo', 'golden', '金色年代 長照機構');
+  ringSign(610, 1410, 180, OUT, 'ink', '天晟醫院');
+  ringSign(430, 1410, 150, OUT, 'logo', 'inventec', '英業達集團');
   ringSign(...arcAt(SW_C, CR, 135), 300, OUT, 'logo', 'tcEn', '天成醫療體系');
   // 西側外（由南往北）
-  ringSign(FW, 985, 150, OUT, 'logo', 'msft', 'Microsoft');
-  ringSign(FW, 790, 200, OUT, 'logo', 'golden', '金色年代 長照機構');
-  ringSign(FW, 580, 180, OUT, 'logo', 'foxconn', '鴻海科技集團');
+  ringSign(FW, 1085, 140, OUT, 'logo', 'philips', 'PHILIPS');
+  ringSign(FW, 940, 130, OUT, 'logo', 'msft', 'Microsoft');
+  ringSign(FW, 775, 170, OUT, 'logo', 'golden', '金色年代 長照機構');
+  ringSign(FW, 600, 150, OUT, 'logo', 'foxconn', '鴻海科技集團');
+  ringSign(FW, 440, 140, OUT, 'logo', 'inventec', '英業達集團');
   // 內側：長照上方的金字標語
   ringSign(1130, 110, 560, IN, 'goldtext', 'AI智慧醫療　醫養合一大健康');
-  // 內側：AI 醫療區上方的合作夥伴（對齊下方 A2 PHILIPS＋英業達 牆）
-  ringSign(480, 110, 190, IN, 'logo', 'philips', 'PHILIPS');
-  ringSign(720, 110, 150, IN, 'logo', 'inventec', '英業達集團');
 
   // 牆頂的區域招牌盒（在楣板下方，兩面都有字）
   function topBox(x0, x1, y0, y1, kind, outTxt, inTxt, outSub) {
