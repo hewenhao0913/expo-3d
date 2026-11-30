@@ -1017,8 +1017,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       }
     });
   }
-  function ringSign(x, y, wcm, side, kind, title, sub) {
-    const s0 = ringS(x, y), half = m(wcm) / 2, off = (m(FASCIA_T) / 2 + 0.008) * side;
+  function ringSign(x, y, wcm, side, kind, title, sub) { return ringSignAt(ringS(x, y), wcm, side, kind, title, sub); }
+  function ringSignAt(s0, wcm, side, kind, title, sub) {
+    const half = m(wcm) / 2, off = (m(FASCIA_T) / 2 + 0.008) * side;
     const full = kind === 'goldbox';   // 金色招牌佔滿楣板整個高度
     const lh = full ? FASCIA_H1 - FASCIA_H0 - 12 : LOGO_H, lb = full ? FASCIA_H0 + 2 : FASCIA_H0 + (FASCIA_H1 - FASCIA_H0 - 8 - LOGO_H) / 2;
     const h0 = m(lb), h1 = m(lb + lh);
@@ -1038,58 +1039,39 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }
   const OUT = -1, IN = 1;
   const arcAt = (c, r, deg) => { const t = deg * Math.PI / 180; return [c[0] + r * Math.cos(t), c[1] + r * Math.sin(t)]; };
-  // 2026-11-30 依新版楣板圖（A–N 標示）：
-  //   北外（由西往東）：NW 圓角 天成 → PHILIPS → 天晟醫院 → Microsoft → 金色招牌 天成 → 鴻海 → 金色年代 → PHILIPS → 英業達 → 東北角
-  //   東外（由北往南）：Microsoft → 鴻海 → 金色年代 → 金色招牌 天成（不變）
-  //   舞台圓弧：Happiness／天成／Health（不變）；南內折段：Microsoft → 鴻海 → 金色年代（不變）
-  //   老闆那面牆上方 y1410（由東往西）：天晟醫院 → 英業達；SW 圓角 天成
-  //   西外（由南往北）：PHILIPS → Microsoft → 金色年代 → 鴻海 → 英業達 → NW 圓角
-  //   內側只留「AI智慧醫療　醫養合一大健康」金字（原本 AI 區內側的 PHILIPS、英業達拿掉）
-  // 北側外（由西往東）
-  ringSign(...arcAt(NW_C, CR, 252.3), 193, OUT, 'logo', 'tcEn', '天成醫療體系');   // 西北轉角：2026-11-30 縮成跟東端一樣大、往北邊靠，納入北邊平均間距
-  // 2026-11-30 文董：醫院名前的「中壢」「楊梅」都拿掉
-  // 2026-11-30 依文董手寫標註（北邊照片）：合作廠商全拿掉、金色招牌拿掉金底，改成自家醫院與法人
-  // 2026-11-30 文董（北邊照片第二～四版）：從外面看由左到右＝天成醫療體系、金色年代、天晟醫院、天祥醫院、天成醫院、西北轉角天成醫療體系（天成醫療社團法人拿掉）
-  //   頭尾從東端轉角、西北轉角 Logo 外緣算起，六個之間間隔一樣（約 111 公分）
-  ringSign(1679, 110, 193, OUT, 'logo', 'tcEn', '天成醫療體系');
-  ringSign(1365, 110, 229, OUT, 'logo', 'golden', '金色年代 長照社團法人');
-  ringSign(1067, 110, 160, OUT, 'logo', 'tsh', '天晟醫院');
-  ringSign(807, 110, 149, OUT, 'logo', 'tsx', '天祥醫院');
-  ringSign(548, 110, 159, OUT, 'logo', 'tcHosp', '天成醫院');
-  // 東側外（由北往南）
-  // 2026-11-30 文董（東邊照片）：天成醫療體系拿掉金底；「天成＋金色年代」和「鴻海＋微軟」兩組對調；從外面看由左到右＝鴻海、微軟、天成醫療體系、金色年代，間隔平均（約 82 公分）
-  ringSign(FE, 228, 229, OUT, 'logo', 'golden', '金色年代 長照社團法人');
-  ringSign(FE, 513, 193, OUT, 'logo', 'tcEn', '天成醫療體系');
-  ringSign(FE, 757, 146, OUT, 'logo', 'msft', 'Microsoft');
-  ringSign(FE, 975, 136, OUT, 'logo', 'foxconn', '鴻海科技集團');
-  // 2026-11-30 依文董手寫標註（第二版楣板）更新：
-  //   舞台圓弧外側（由南往東）：飛利浦 → 鴻海 → 天成醫療體系 → 微軟 → 英業達（Health／Happiness 拿掉）
-  //   南外（由西往東）：西南圓角 天成 → 老闆那面牆（C3）上方 天成醫療社團法人、金色年代長照社團法人 → 往內折段 中壢天晟醫院、天祥醫院、楊梅天成醫院
-  //   西外（由北往南）：西北圓角 天成 → 中壢天晟醫院 → 天祥醫院 → 楊梅天成醫院 → 天成醫療社團法人
-  //   內圈金字標語（沿北邊、東邊內側一路接著讀）
-  // 舞台圓弧外側（圓弧每 1 度約 7.5 公分；飛利浦延伸到圓弧南端那小段直線）
-  // 2026-11-30 文董（舞台照片）：圓弧改成三家醫院＋天成＋金色年代，由南往東＝天成醫院、天祥醫院、天成醫療體系、天晟醫院、金色年代；收在 4°～85.6°（避開兩端牆板），間隔平均約 17 公分
-  ringSign(...arcAt(FC, FR, 13.8), 153, OUT, 'logo', 'golden', '金色年代 長照社團法人');
-  ringSign(...arcAt(FC, FR, 32.7), 107, OUT, 'logo', 'tsh', '天晟醫院');
-  ringSign(...arcAt(FC, FR, 48.3), 101, OUT, 'logo', 'tcEn', '天成醫療體系');
-  ringSign(...arcAt(FC, FR, 63.4), 99, OUT, 'logo', 'tsx', '天祥醫院');
-  ringSign(...arcAt(FC, FR, 78.8), 106, OUT, 'logo', 'tcHosp', '天成醫院');
-  // 2026-11-30 文董：飛利浦、英業達移到舞台西南的內折轉角
-  ringSign(1305, 1490, 88, OUT, 'logo', 'inventec', '英業達集團');   // 舞台圓弧南端那小段直線
-  ringSign(1260, 1428, 116, OUT, 'logo', 'philips', 'PHILIPS');      // 往內折的轉角那小段（朝西）
-  // 南側外：西南圓角、老闆那面牆上方（y1410）、往內折段（y1350），由西往東
-  ringSign(...arcAt(SW_C, CR, 135), 300, OUT, 'logo', 'tcEn', '天成醫療體系');
-  ringSign(462, 1410, 187, OUT, 'logo', 'tcCorp', '天成醫療社團法人');   // C3 大圖正上方（2026-11-30 文董：社團法人放原本微軟的位置，接金色年代）
-  ringSign(640, 1410, 138, OUT, 'logo', 'golden', '金色年代 長照社團法人');   // 2026-11-30 文董：Logo 不能被折到，兩個都要整個在同一面平的楣板上（x360 圓角起點～x722 凹槽前）
-  ringSign(846, 1350, 150, OUT, 'logo', 'tsh', '天晟醫院');
-  ringSign(1006, 1350, 135, OUT, 'logo', 'tsx', '天祥醫院');        // 2026-11-30 改用正式 Logo
-  ringSign(1165, 1350, 150, OUT, 'logo', 'tcHosp', '天成醫院');   // 2026-11-30 文董：拿掉「楊梅」
-  // 西側外（由北往南）
-  // 2026-11-30 依文董手寫標註（西邊照片）：改成中壢天晟、天祥、楊梅天成、天成醫療社團法人
-  ringSign(FW, 420, 150, OUT, 'logo', 'tsh', '天晟醫院');
-  ringSign(FW, 595, 135, OUT, 'logo', 'tsx', '天祥醫院');
-  ringSign(FW, 770, 150, OUT, 'logo', 'tcHosp', '天成醫院');
-  ringSign(FW, 1000, 240, OUT, 'logo', 'tcCorp', '天成醫療社團法人');
+  // ---------- 外圈 Logo（2026-11-30 文董：整個攤位 Logo 一樣大、每一面平均間隔） ----------
+  //   - 所有 Logo 字高統一 LOGO_TH（被最擠的 C3 上方、舞台圓弧卡住，約 18 公分）
+  //   - 每一面頭尾從該面端點往內 10 公分開始，Logo 之間間隔平均；Logo 不跨折角、凹槽
+  //   - 名單照「從外面看由左到右」寫；轉角圓弧只放一個，置中
+  const LOGO_TH = 18;
+  const LOGO_AR = { tcEn: 4.871, golden: 7.343, tsh: 5.127, tsx: 4.769, tcHosp: 5.083, tcCorp: 9.983, msft: 4.664, foxconn: 4.353, philips: 5.409, inventec: 3.263 };   // Logo 寬高比（src/logos 裁掉透明邊後）
+  const LOGO_NAME = { tcEn: '天成醫療體系', golden: '金色年代 長照社團法人', tsh: '天晟醫院', tsx: '天祥醫院', tcHosp: '天成醫院', tcCorp: '天成醫療社團法人', msft: 'Microsoft', foxconn: '鴻海科技集團', philips: 'PHILIPS', inventec: '英業達集團' };
+  function logoRow(pA, pB, keys, margin = 10) {
+    let sA = ringS(...pA), sB = ringS(...pB); if (sB < sA) [sA, sB] = [sB, sA];
+    const ws = keys.map(k => m(LOGO_TH * LOGO_AR[k]));
+    const put = (sc, k, w) => ringSignAt(sc, w * 100 / .96, OUT, 'logo', k, LOGO_NAME[k]);
+    if (keys.length === 1) { put((sA + sB) / 2, keys[0], ws[0]); return; }
+    const gap = (sB - sA - 2 * m(margin) - ws.reduce((a, b) => a + b, 0)) / (keys.length - 1);
+    let sc = sB - m(margin);   // 從外面看，左邊是沿線距離大的那端
+    keys.forEach((k, i) => { put(sc - ws[i] / 2, k, ws[i]); sc -= ws[i] + gap; });
+  }
+  // 北邊（東北角 → 西北圓角起點）
+  logoRow([NW_C[0], 110], [FE, 110], ['tcEn', 'golden', 'tsh', 'tsx', 'tcHosp']);
+  logoRow(arcAt(NW_C, CR, 225), arcAt(NW_C, CR, 225), ['tcEn']);   // 西北圓角
+  // 東邊（東北角 → 儲藏室牆板前）
+  logoRow([FE, 110], [FE, 1050], ['foxconn', 'msft', 'tcEn', 'golden']);
+  // 舞台圓弧（避開 LED 斜牆兩端穿出的牆板：4°～85.6°）
+  logoRow(arcAt(FC, FR, 4), arcAt(FC, FR, 85.6), ['tcHosp', 'tsx', 'tcEn', 'tsh', 'golden'], 0);
+  // 內折轉角兩小段
+  logoRow([1260, 1490], [FC[0], 1490], ['inventec']);   // 圓弧南端那小段直線（朝南）
+  logoRow([1260, 1350], [1260, 1490], ['philips']);      // 往內折的轉角那小段（朝西）
+  // 往內折段（y1350，凹槽 → 轉角）
+  logoRow([752, 1350], [1260, 1350], ['tsh', 'tsx', 'tcHosp']);
+  // C3 大圖上方（y1410，西南圓角起點 → 凹槽前）
+  logoRow([SW_C[0], 1410], [722, 1410], ['tcCorp', 'golden']);
+  logoRow(arcAt(SW_C, CR, 135), arcAt(SW_C, CR, 135), ['tcEn']);   // 西南圓角
+  // 西邊（西北圓角起點 → 西南圓角起點）
+  logoRow([FW, NW_C[1]], [FW, SW_C[1]], ['tsh', 'tsx', 'tcHosp', 'tcCorp']);
   // 內圈：金字標語，從北邊內側（由西往東）接到東邊內側（由北往南）
   ringSign(645, 110, 490, IN, 'goldtext', '天成醫療體系　生・老・病・醫・養・美');
   ringSign(1115, 110, 330, IN, 'goldtext', '從「治病」走向「治未病」');
