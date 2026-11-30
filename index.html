@@ -968,6 +968,18 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if (sub) { c.fillStyle = S[3]; fit(sub, 34, 500, w * .8); c.fillText(sub, w / 2, h * .8); }
       } else if (kind === 'logo') {   // 正式 Logo 圖檔（title = Logo 代號）
         if (!drawLogo(c, title, w * .02, h * .08, w * .96, h * .84)) { c.fillStyle = '#1d3f94'; fit(sub || title, 90, 700, w * .9); c.fillText(sub || title, w / 2, h / 2 + 4); }
+      } else if (kind === 'pair') {   // 幾個 Logo 等高、緊貼成一塊（title：'tcCorp|tsh'），間距 = 高度的 1/3
+        const ims = title.split('|').map(k => LOGO[k]).filter(Boolean);
+        const go = () => {
+          if (!ims.every(im => im.complete && im.naturalWidth)) return;
+          const ars = ims.map(im => im.naturalWidth / im.naturalHeight), gapR = .33;
+          const sum = ars.reduce((a, b) => a + b, 0) + gapR * (ims.length - 1);
+          const hh = Math.min(h * .84, w * .98 / sum); let x = (w - hh * sum) / 2;
+          ims.forEach((im, i) => { c.drawImage(im, x, (h - hh) / 2, hh * ars[i], hh); x += hh * (ars[i] + gapR); });
+          if (c.canvas.__tex) c.canvas.__tex.needsUpdate = true;
+        };
+        ims.forEach(im => { if (!(im.complete && im.naturalWidth)) im.addEventListener('load', go); });
+        go();
       } else if (kind === 'hosp') {   // 醫院名：小字地名（sub）＋藍色粗體院名；天晟醫院用正式 Logo
         const key = title === '天晟醫院' ? 'tsh' : null, im = key && LOGO[key];
         const ar = im && im.naturalWidth ? im.naturalWidth / im.naturalHeight : 5.13;
@@ -1037,12 +1049,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   ringSign(...arcAt(NW_C, CR, 225), 300, OUT, 'logo', 'tcEn', '天成醫療體系');
   // 2026-11-30 文董：醫院名前的「中壢」「楊梅」都拿掉
   // 2026-11-30 依文董手寫標註（北邊照片）：合作廠商全拿掉、金色招牌拿掉金底，改成自家醫院與法人
-  ringSign(470, 110, 150, OUT, 'logo', 'tcHosp', '天成醫院');
-  ringSign(680, 110, 135, OUT, 'logo', 'tsx', '天祥醫院');
-  ringSign(900, 110, 150, OUT, 'logo', 'tsh', '天晟醫院');
-  ringSign(1140, 110, 200, OUT, 'logo', 'golden', '金色年代 長照社團法人');
-  ringSign(1410, 110, 280, OUT, 'logo', 'tcCorp', '天成醫療社團法人');
-  ringSign(1665, 110, 200, OUT, 'logo', 'tcEn', '天成醫療體系');
+  // 2026-11-30 文董（北邊照片第二版）：從外面看由左到右＝天成醫療體系、金色年代、「天成醫療社團法人天晟醫院」連在一起、天祥醫院、天成醫院；間隔平均（約 38 公分），字高一致
+  ringSign(494, 110, 159, OUT, 'logo', 'tcHosp', '天成醫院');
+  ringSign(679, 110, 149, OUT, 'logo', 'tsx', '天祥醫院');
+  ringSign(1020, 110, 473, OUT, 'pair', 'tcCorp|tsh', '天成醫療社團法人 天晟醫院');
+  ringSign(1399, 110, 229, OUT, 'logo', 'golden', '金色年代 長照社團法人');
+  ringSign(1640, 110, 193, OUT, 'logo', 'tcEn', '天成醫療體系');
   // 東側外（由北往南）
   ringSign(FE, 185, 150, OUT, 'logo', 'msft', 'Microsoft');
   ringSign(FE, 360, 180, OUT, 'logo', 'foxconn', '鴻海科技集團');
