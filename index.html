@@ -95,6 +95,13 @@
   #guide .g-intro { background: rgba(201,165,90,.1); border: 1px solid rgba(201,165,90,.35); border-radius: 8px; padding: 10px 12px }
   #guide .g-intro h3 { margin: 0 0 6px; font-size: 13.5px; color: var(--gold) }
   #guide .g-intro p { margin: 0; font-size: 13px; line-height: 1.7; color: #d3dae4 }
+  .d-head { display: flex; align-items: flex-start; gap: 8px }
+  .d-head h3 { flex: 1; min-width: 0 }
+  :is(#guide, #lightbox) button.d-say, button.d-say { flex: none; width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 1px solid rgba(201,165,90,.7); background: transparent; color: var(--gold); font-size: 13px; justify-content: center }
+  .d-tools { margin: 8px 0 0 }
+  :is(#guide, #lightbox) button.d-sayall, button.d-sayall { width: auto; height: auto; border: 1px solid var(--gold); background: rgba(201,165,90,.15); color: #e8d3a3; border-radius: 999px; padding: 5px 12px; font-size: 12.5px }
+  :is(#guide, #lightbox) button.d-say.on, :is(#guide, #lightbox) button.d-sayall.on { background: var(--gold); color: #1b1405 }
+  .no-tts .d-say, .no-tts .d-sayall, .no-tts .d-tools { display: none }
   .d-num, .d-pin {
     flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--gold); color: #1b1405; font-weight: 700;
     font-size: 13px; display: grid; place-items: center; font-variant-numeric: tabular-nums;
@@ -1618,9 +1625,32 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const descOf = f => (DESC[f.code] || []).filter(d => d && d.text);
   const paras = t => esc(t).split(/\n+/).map(x => `<p>${x}</p>`).join('');   // 文字裡的換行 → 分段
   const numbered = items => { let n = 0; return items.map(d => ({ d, n: d.lead ? 0 : ++n })); };   // 導言（lead）不編號
-  const descList = items => `<ol class="d-list">${numbered(items).map(({ d, n }) => d.lead
-    ? `<li class="d-lead"><div>${d.title ? `<h3>${esc(d.title)}</h3>` : ''}${paras(d.text)}</div></li>`
-    : `<li><span class="d-num">${n}</span><div><h3>${esc(d.title || '')}</h3>${paras(d.text)}</div></li>`).join('')}</ol>`;
+  // 語音朗讀（瀏覽器內建）：每段一顆 🔊，清單上方一顆「全部播放」（唸同一個 data-tts 區塊裡的所有段落）
+  const sayBtn = t => `<button type="button" class="d-say" data-label="🔊" data-say="${esc(t)}" aria-label="朗讀這段" title="朗讀這段">🔊</button>`;
+  const SAY_ALL = `<div class="d-tools"><button type="button" class="d-sayall" data-label="▶ 全部播放">▶ 全部播放</button></div>`;
+  const sayOf = d => [d.title, d.text].filter(Boolean).join('。\n');
+  const descList = items => `${SAY_ALL}<ol class="d-list">${numbered(items).map(({ d, n }) => d.lead
+    ? `<li class="d-lead"><div><div class="d-head"><h3>${esc(d.title || '')}</h3>${sayBtn(sayOf(d))}</div>${paras(d.text)}</div></li>`
+    : `<li><span class="d-num">${n}</span><div><div class="d-head"><h3>${esc(d.title || '')}</h3>${sayBtn(sayOf(d))}</div>${paras(d.text)}</div></li>`).join('')}</ol>`;
+  // 朗讀程式：主畫面和另開的原圖視窗共用同一段（字串形式，才能塞進新視窗）
+  const TTS_JS = `(function(){var ss=window.speechSynthesis;
+if(!ss||!window.SpeechSynthesisUtterance){document.documentElement.classList.add('no-tts');window.ttsStop=function(){};return;}
+var q=[],btn=null,cur=null;
+function pick(){var v=ss.getVoices(),i;for(i=0;i<v.length;i++)if(/zh[-_]TW/i.test(v[i].lang))return v[i];
+for(i=0;i<v.length;i++)if(/zh[-_](HK|Hant)/i.test(v[i].lang))return v[i];for(i=0;i<v.length;i++)if(/^zh/i.test(v[i].lang))return v[i];return null;}
+function reset(){if(btn){btn.classList.remove('on');btn.textContent=btn.getAttribute('data-label');}btn=null;}
+function stop(){q=[];cur=null;try{ss.cancel();}catch(e){}reset();}
+function next(){if(!q.length){cur=null;reset();return;}var u=new SpeechSynthesisUtterance(q.shift());u.lang='zh-TW';var v=pick();if(v)u.voice=v;u.rate=1;
+u.onend=u.onerror=function(){if(cur===u)next();};cur=u;ss.speak(u);}
+function chunks(t){return String(t).replace(/([。！？!?；\\n])/g,'$1|~|').split('|~|').map(function(x){return x.trim();}).filter(Boolean);}
+function play(texts,b){var same=(btn===b);stop();if(same)return;btn=b;b.classList.add('on');b.textContent=b.classList.contains('d-sayall')?'■ 停止播放':'■';
+texts.forEach(function(t){q=q.concat(chunks(t));});next();}
+window.ttsStop=stop;
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.d-say,.d-sayall');if(!b)return;e.stopPropagation();var texts;
+if(b.classList.contains('d-sayall')){var box=b.closest('[data-tts]')||document;texts=[].map.call(box.querySelectorAll('.d-say'),function(x){return x.getAttribute('data-say');});}
+else texts=[b.getAttribute('data-say')];play(texts,b);},true);
+addEventListener('pagehide',stop);})();`;
+  new Function(TTS_JS)();
   const descPins = items => numbered(items).map(({ d, n }) => !d.lead && d.at
     ? `<span class="d-pin" data-u="${+d.at[0] || 0}" data-v="${+d.at[1] || 0}">${n}</span>` : '').join('');
   // 編號圓圈依圖片實際顯示位置擺放（圖片縮放、切換原尺寸後都對得上）
@@ -1649,13 +1679,17 @@ aside h2{margin:0 0 4px;font-size:15px;color:#c9a55a}aside .hint{margin:0;color:
 .d-list li{display:flex;gap:10px;align-items:flex-start}.d-list h3{margin:1px 0 4px;font-size:15px}
 .d-list p{margin:0;font-size:14.5px;line-height:1.8;color:#d3dae4}.d-list p+p{margin-top:8px}
 .d-lead>div{border-left:3px solid #c9a55a;padding-left:12px}.d-lead h3{color:#c9a55a}
+.d-head{display:flex;align-items:flex-start;gap:8px}.d-head h3{flex:1;min-width:0}
+.d-say{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid rgba(201,165,90,.7);background:transparent;color:#c9a55a;font-size:14px;cursor:pointer;padding:0}
+.d-tools{margin:10px 0 0}.d-sayall{border:1px solid #c9a55a;background:rgba(201,165,90,.15);color:#e8d3a3;border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer}
+.d-say.on,.d-sayall.on{background:#c9a55a;color:#1b1405}.no-tts .d-say,.no-tts .d-sayall,.no-tts .d-tools{display:none}
 .d-num,.d-pin{flex:none;width:26px;height:26px;border-radius:50%;background:#c9a55a;color:#1b1405;font-weight:700;font-size:14px;display:grid;place-items:center}
 .d-pin{position:absolute;left:-99px;width:32px;height:32px;font-size:16px;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.5);pointer-events:none}
 .d-pin::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-5px;border:5px solid transparent;border-top-color:#fff;border-bottom:0}
 @media (max-width:900px){main{flex-direction:column;align-items:stretch}aside{width:auto;max-height:none}img{max-height:70vh}}</style></head>
 <body><header><button id="back" type="button">← 回 3D 展場</button><div class="t">${esc(title)}<span>點圖片可切換原尺寸</span></div></header><main><div class="fig"><img src="${f.src}" alt="${esc(f.name)}">${descPins(items)}</div>${items.length
-        ? `<aside><h2>解說重點</h2><p class="hint">圖上的金色編號對應下方說明</p>${descList(items)}</aside>` : ''}</main>
-<script>${PLACE_PINS}var fig=document.querySelector('.fig'),img=fig.querySelector('img');
+        ? `<aside data-tts><h2>解說重點</h2><p class="hint">圖上的金色編號對應下方說明・按 🔊 可語音朗讀</p>${descList(items)}</aside>` : ''}</main>
+<script>${TTS_JS}${PLACE_PINS}var fig=document.querySelector('.fig'),img=fig.querySelector('img');
 img.onclick=function(){img.classList.toggle('full');placePins(fig);};img.onload=function(){placePins(fig);};
 addEventListener('resize',function(){placePins(fig);});if(img.complete)placePins(fig);
 document.getElementById('back').onclick=function(){try{if(opener&&!opener.closed)opener.focus();}catch(e){}window.close();
@@ -1667,8 +1701,8 @@ setTimeout(function(){if(history.length>1)history.back();else alert('請切回�
     const items = descOf(f);
     const box = document.createElement('div'); box.id = 'lightbox';
     box.innerHTML = `<div class="lb-head"><button class="lb-back" type="button">← 回 3D 展場</button><span>${esc(title)}</span><button aria-label="關閉">✕</button></div><div class="lb-body"><div class="lb-fig"><img src="${f.src}" alt="${esc(f.name)}">${descPins(items)}</div>${items.length
-      ? `<div class="lb-desc"><h2>解說重點</h2>${descList(items)}</div>` : ''}</div>`;
-    const close = () => { box.remove(); removeEventListener('keydown', onKey); removeEventListener('resize', place); };
+      ? `<div class="lb-desc" data-tts><h2>解說重點</h2>${descList(items)}</div>` : ''}</div>`;
+    const close = () => { window.ttsStop(); box.remove(); removeEventListener('keydown', onKey); removeEventListener('resize', place); };
     const onKey = ev => { if (ev.key === 'Escape') close(); };
     const fig = box.querySelector('.lb-fig'), place = () => placePins(fig);
     box.addEventListener('click', ev => { if (!ev.target.closest('.lb-desc')) close(); });
@@ -1682,13 +1716,14 @@ setTimeout(function(){if(history.length>1)history.back();else alert('請切回�
   const guide = document.getElementById('guide');
   function showGuide(v) { renderGuide(VIEW_ZONES[v], { zSO: '吧檯・儲藏室外牆' }[v]); }
   function renderGuide(zones, title) {
+    window.ttsStop();
     const faces = zones ? FACES.filter(f => zones.includes(f.zone) && descOf(f).length) : [];
     const intro = zones ? zones.map(z => ZDESC[z]).filter(z => z && z.text) : [];
     document.body.classList.toggle('guiding', faces.length + intro.length > 0);
     if (!faces.length && !intro.length) { guide.hidden = true; return; }
     const label = title || zones.join('・');
-    guide.innerHTML = `<div class="g-head"><b>${esc(label)}</b>解說重點<button type="button" data-g="min" aria-expanded="true">收起</button></div><div class="g-body">${intro.map(z => `<section class="g-intro">${z.title ? `<h3>${esc(z.title)}</h3>` : ''}${paras(z.text)}</section>`).join('')}${faces.map(f =>
-      `<section><button type="button" class="g-wall" data-code="${f.code}">${f.src ? `<img src="${f.src}" alt="">` : ''}<span><b>${f.code}</b>　${esc(f.name)}<small>點這裡看大圖（圖上有編號）</small></span></button>${descList(descOf(f))}</section>`).join('')}</div>`;
+    guide.innerHTML = `<div class="g-head"><b>${esc(label)}</b>解說重點<button type="button" data-g="min" aria-expanded="true">收起</button></div><div class="g-body">${intro.map(z => `<section class="g-intro" data-tts><div class="d-head"><h3>${esc(z.title || '')}</h3>${sayBtn(sayOf(z))}</div>${paras(z.text)}</section>`).join('')}${faces.map(f =>
+      `<section data-tts><button type="button" class="g-wall" data-code="${f.code}">${f.src ? `<img src="${f.src}" alt="">` : ''}<span><b>${f.code}</b>　${esc(f.name)}<small>點這裡看大圖（圖上有編號）</small></span></button>${descList(descOf(f))}</section>`).join('')}</div>`;
     guide.classList.remove('min'); guide.hidden = false;
   }
   guide.addEventListener('click', e => {
