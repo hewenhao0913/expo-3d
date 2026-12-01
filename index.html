@@ -1078,8 +1078,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   // 2026-12-01 文董：整組往左、間距大一些 → 從西南圓弧 150° 排到凹槽前，字高維持約 18.6，多的空間變間距；西南轉角不再另放一個
   // 2026-12-01 文董（第三次，照截圖紅框）：天成醫療體系中心在圓弧起點往西約 28 公分（一部分在圓弧上），金色年代中心在 x616；字高 17
   const logoAt = (sc, k, th) => ringSignAt(sc, th * (LOGO_SCALE[k] || 1) * LOGO_AR[k] / .96, OUT, 'logo', k, LOGO_NAME[k]);
-  logoAt(ringS(SW_C[0], 1410) + m(28), 'tcEn', 17);
-  logoAt(ringS(616, 1410), 'golden', 17);
+  // 2026-12-01 文董（第四次）：兩個 Logo 要大一些 → 字高 17 → 22；金色年代右端貼凹槽前 10 公分，兩個 Logo 間隔 30 公分，天成醫療體系往西延伸一點到圓弧上（離西南角天晟醫院還有 1 公尺左右）
+  const C3_TH = 22, c3w = k => m(C3_TH * (LOGO_SCALE[k] || 1) * LOGO_AR[k] / .96);
+  const c3g = ringS(722, 1410) + m(10) + c3w('golden') / 2;
+  logoAt(c3g, 'golden', C3_TH);
+  logoAt(c3g + c3w('golden') / 2 + m(30) + c3w('tcEn') / 2, 'tcEn', C3_TH);
   // 西邊（西北圓角起點 → 西南圓角起點）
   // 2026-12-01 文董（截圖示意）：西邊只留天祥、天成醫院、天成醫療社團法人；天晟醫院移到西南圓角正中間
   logoRow([FW, NW_C[1]], [FW, SW_C[1]], ['tsx', 'tcHosp', 'tcCorp']);
