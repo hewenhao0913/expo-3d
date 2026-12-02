@@ -1449,6 +1449,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   // ---------- 標示（區域名稱、牆面編號） ----------
   // guide：這個標籤對應的解說區（牆面 zone）；該區有解說時，標籤多一行「點擊兩下看解說」，點兩下跳出解說卡
   const hasDesc = zones => zones.some(z => ZDESC[z] && ZDESC[z].text) || FACES.some(f => zones.includes(f.zone) && (DESC[f.code] || []).some(d => d && d.text));
+  // 圓圈數字 → 阿拉伯數字（⑥→6、㉑→21），編號圓圈裡用
+  const plainNo = n => String(n).replace(/[\u2460-\u2473]/g, c => c.charCodeAt(0) - 0x245F).replace(/[\u3251-\u325F]/g, c => c.charCodeAt(0) - 0x3251 + 21);
   function label(text, sub, x, y, h, scale, kind, guide) {
     const hint = guide && hasDesc(guide.zones) ? '點擊兩下看解說' : null;
     const rows = [[text, `700 64px ${FONT}`, kind === 'code' ? '#1b1405' : '#ffffff']];
@@ -1458,7 +1460,21 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       ctx.fillStyle = kind === 'code' ? 'rgba(201,165,90,.95)' : 'rgba(16,20,26,.82)';
       const r = 26; ctx.beginPath(); ctx.roundRect(4, 4, w - 8, hh - 8, r); ctx.fill();
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      rows.forEach(([t, font, color], i) => { ctx.font = font; ctx.fillStyle = color; ctx.fillText(t, w / 2, rows.length === 1 ? hh / 2 + 3 : [70, 142, 206][i]); });
+      rows.forEach(([t, font, color], i) => {
+        const y = rows.length === 1 ? hh / 2 + 3 : [70, 142, 206][i];
+        // 2026-12-02 文董：牆面標籤的 PPT 編號也用紅色圓圈（跟大圖上的一樣：紅底白字、白框）
+        if (i === 0 && kind === 'code' && /^[\u2460-\u2473\u3251-\u325F]+$/.test(t)) {
+          const nums = [...t].map(c => plainNo(c)), r = 44, gap = 14, tw = nums.length * 2 * r + (nums.length - 1) * gap;
+          nums.forEach((n, k) => {
+            const cx = w / 2 - tw / 2 + r + k * (2 * r + gap);
+            ctx.beginPath(); ctx.arc(cx, y, r, 0, Math.PI * 2); ctx.fillStyle = '#d62828'; ctx.fill();
+            ctx.lineWidth = 6; ctx.strokeStyle = '#ffffff'; ctx.stroke();
+            ctx.fillStyle = '#ffffff'; ctx.font = `900 ${String(n).length > 1 ? 50 : 58}px ${FONT}`; ctx.fillText(String(n), cx, y + 3);
+          });
+          return;
+        }
+        ctx.font = font; ctx.fillStyle = color; ctx.fillText(t, w / 2, y);
+      });
     });
     const sp = new T.Sprite(new T.SpriteMaterial({ map: canvasTex(c), depthTest: false, transparent: true }));
     sp.scale.set(scale, scale * c.height / c.width, 1);
@@ -1943,7 +1959,6 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const VOICE_BTN = `<button type="button" class="tts-toggle" aria-label="語音解說開關">🔊</button>`;
   const PREFER_LB = matchMedia('(pointer: coarse)').matches;   // 手機平板：大圖在同一頁放大（語音才穩、回上一頁也直覺）
   // 2026-12-02 文董：編號圓圈要更明顯 → 圈裡直接寫阿拉伯數字（⑥→6、③-1→3-1），紅底白字、放大
-  const plainNo = n => String(n).replace(/[\u2460-\u2473]/g, c => c.charCodeAt(0) - 0x245F).replace(/[\u3251-\u325F]/g, c => c.charCodeAt(0) - 0x3251 + 21);
   const descPins = items => numbered(items).map(({ d, n }) => !d.lead && d.at
     ? `<span class="d-pin" data-u="${+d.at[0] || 0}" data-v="${+d.at[1] || 0}">${plainNo(n)}</span>` : '').join('');
   // 編號圓圈依圖片實際顯示位置擺放（圖片縮放、切換原尺寸後都對得上）
