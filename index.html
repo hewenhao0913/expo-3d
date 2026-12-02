@@ -33,8 +33,8 @@
   #brand h1 { margin: 0; font-size: 17px; letter-spacing: .02em; font-weight: 700; text-wrap: balance }
   #brand p { margin: 4px 0 0; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums }
   #views {
-    left: calc(14px + env(safe-area-inset-left, 0px)); top: calc(96px + env(safe-area-inset-top, 0px));
-    display: flex; flex-direction: column; gap: 10px; width: 176px; max-height: calc(100% - 170px); overflow-y: auto;
+    left: calc(14px + env(safe-area-inset-left, 0px)); top: calc(142px + env(safe-area-inset-top, 0px));
+    display: flex; flex-direction: column; gap: 10px; width: 176px; max-height: calc(100% - 216px); overflow-y: auto;
   }
   .grp { display: flex; flex-direction: column; gap: 5px }
   .grp h2 { margin: 0 2px 2px; font-size: 11px; letter-spacing: .14em; color: var(--muted); font-weight: 600 }
@@ -129,10 +129,17 @@
   #legend { right: calc(14px + env(safe-area-inset-right, 0px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); font-size: 11.5px; color: var(--muted); line-height: 1.7; width: 132px }
   #legend b { color: var(--ink) }
   body.guiding #legend { display: none }
+  /* 2026-12-02 文董：左上角秀一個金色「點圖有解說」按鈕（手機也看得到） */
+  #hintBtn { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 8px 16px; border: 0; border-radius: 999px;
+    background: linear-gradient(180deg, #e2c47e, #c9a55a); color: #1b1405; font: 800 16px/1.2 inherit; font-family: inherit; letter-spacing: .04em;
+    cursor: pointer; box-shadow: 0 3px 12px rgba(201,165,90,.45); animation: hintPulse 2.4s ease-in-out infinite }
+  #hintBtn:hover { filter: brightness(1.06) }
+  @keyframes hintPulse { 0%, 100% { box-shadow: 0 3px 12px rgba(201,165,90,.35) } 50% { box-shadow: 0 0 0 6px rgba(201,165,90,.25), 0 3px 14px rgba(201,165,90,.6) } }
   @media (max-width: 760px) {
     #brand { max-width: calc(100% - 180px); padding: 9px 11px }
     #brand h1 { font-size: 14px }
     #brand p { display: none }
+    #hintBtn { font-size: 18px; padding: 9px 18px; margin-top: 8px }
     #views {
       top: auto; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px));
       width: auto; max-height: none; flex-direction: row; overflow-x: auto; padding: 8px; gap: 10px;
@@ -162,6 +169,7 @@
 <div class="panel" id="brand">
   <h1>天成醫療體系・醫療展攤位</h1>
   <p>Floor Plan-B ・ 18 × 15 m ・ 牆高 270 cm</p>
+  <button type="button" id="hintBtn">👆 點圖有解說</button>
 </div>
 
 <nav class="panel" id="views" aria-label="視角">
@@ -1656,6 +1664,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     ui.toast.textContent = msg; ui.toast.hidden = false;
     clearTimeout(toast._t); toast._t = setTimeout(() => ui.toast.hidden = true, 4200);
   }
+  // 2026-12-02 文董：左上角金色「點圖有解說」按鈕 → 按了跳提示
+  document.getElementById('hintBtn')?.addEventListener('click', () => toast('點一下牆面上的大圖，就會打開整張原圖和解說；圖上的紅色數字對應解說編號'));
+
 
   // ---------- 滑鼠／觸控 ----------
   const ray = new T.Raycaster(), ndc = new T.Vector2();
