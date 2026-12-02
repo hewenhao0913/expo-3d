@@ -109,17 +109,17 @@
   #opts button.tts-toggle::before { display: none }
   #opts button.tts-toggle .ic { font-size: 14px }
   .d-num, .d-pin {
-    flex: none; min-width: 24px; padding: 0 5px; box-sizing: border-box; white-space: nowrap; height: 24px; border-radius: 12px; background: var(--gold); color: #1b1405; font-weight: 700;
-    font-size: 13px; display: grid; place-items: center; font-variant-numeric: tabular-nums;
+    flex: none; min-width: 30px; padding: 0 7px; box-sizing: border-box; white-space: nowrap; height: 30px; border-radius: 15px; background: #d62828; color: #fff; font-weight: 900; border: 2px solid #fff;
+    font-size: 17px; display: grid; place-items: center; font-variant-numeric: tabular-nums;
   }
   #lightbox .lb-body { display: flex; gap: 18px; align-items: flex-start; justify-content: center; max-width: 100%; max-height: calc(100% - 50px); min-height: 0; cursor: default }
   #lightbox .lb-fig { position: relative; display: inline-block; min-width: 0; max-width: 100%; max-height: 100% }
-  #lightbox .lb-fig:has(.d-pin) { padding-top: 44px }
+  #lightbox .lb-fig:has(.d-pin) { padding-top: 60px }
   #lightbox .lb-fig img { display: block; max-width: 100%; max-height: calc(100vh - 90px) }
-  #lightbox .lb-fig:has(.d-pin) img { max-height: calc(100vh - 134px) }
+  #lightbox .lb-fig:has(.d-pin) img { max-height: calc(100vh - 150px) }
   #lightbox .lb-desc { width: 340px; flex: none; max-height: calc(100vh - 90px); overflow-y: auto; background: rgba(20,24,31,.95); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px }
   #lightbox .lb-desc h2 { margin: 0; font-size: 14px; color: var(--gold) }
-  .d-pin { position: absolute; left: -99px; min-width: 30px; height: 30px; border-radius: 15px; font-size: 15px; border: 2px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.45); pointer-events: none }
+  .d-pin { position: absolute; left: -99px; min-width: 44px; height: 44px; border-radius: 22px; font-size: 24px; border: 3px solid #fff; box-shadow: 0 3px 10px rgba(0,0,0,.55); pointer-events: none }
   .d-pin::after { content: ""; position: absolute; left: 50%; bottom: -8px; margin-left: -5px; border: 5px solid transparent; border-top-color: #fff; border-bottom: 0 }
   #tip span { color: var(--muted); font-variant-numeric: tabular-nums }
   #toast {
@@ -484,7 +484,7 @@ window.WALL_DESC = {
     {
       "no": "㉖",
       "title": "36 年深耕台灣",
-      "text": "天成醫療體系、金色年代長照社團法人 創業 36 年深耕台灣精彩篇章\n天成醫療體系由徐萬興總裁與張育美董事長，高雄醫學大學醫學系與藥學系校友，於 1990 年創業，「深耕台灣」，他們學的是醫學不是建築，迄今已經蓋了 20 多棟建物，築起「醫養合一」「精準大健康」的理想。\n36 年來，秉持「為您健康把關，做社區好鄰居」的初心，從醫療出發，逐步建構涵蓋醫療、長照、智慧科技與大健康的整合健康照護體系。\n旗下包括中壢天晟區域教學醫院、楊梅天成地區教學醫院，以及 2025 年新設的中壢天祥 AI 智慧醫院。\n天成醫療體系自 2016 年起成立「金色年代長照機構」並陸續建置長照版圖，於 2017 年起整合醫療與照護資源，正式實踐「醫養合一」的一條龍服務模式。\n2017 年在中壢天晟醫院旁開設第一家日間照顧中心，以醫院為醫療後盾，串聯起「醫療」與「長期照護」的無縫銜接。\n龍岡日照中心為全國首創日照結合麥當勞\n2019 年正式獲准為桃園市首家「長照社團法人」，進一步擴大社區與住宿型長照服務規模\n2019 年正式獲准成為桃園市首家「長照社團法人」，進一步擴大社區與住宿型長照服務規模\n旗下設有長照住宿型機構、日間照顧中心及長照 A 單位（社區整合型服務中心），提供從健康促進、失智照護到重度失能的多層級照護。5G 居家照護服務\n將醫療與長照資源帶入家庭，涵蓋居家醫療、居家護理、居家復健、居家藥事與居家照顧服務，減少長輩與家屬往返醫院的奔波\n長照是國際化、科技化和產業化的，金色年代長照社團法人發展至今有 9 家日間照顧中心與 8 家長照住宿型機構。2026 年動工興建長照建築美學的中壢金色年代青鋪壹號院，共 800 床，提供實踐長者新型態優質的生活美學空間",
+      "text": "天成醫療體系、金色年代長照社團法人 創業 36 年深耕台灣精彩篇章\n天成醫療體系由徐萬興總裁與張育美董事長，高雄醫學大學醫學系與藥學系校友，於 1990 年創業，「深耕台灣」，他們學的是醫學不是建築，迄今已經蓋了 20 多棟建物，築起「醫養合一」「精準大健康」的理想。\n36 年來，秉持「為您健康把關，做社區好鄰居」的初心，從醫療出發，逐步建構涵蓋醫療、長照、智慧科技與大健康的整合健康照護體系。\n旗下包括中壢天晟區域教學醫院、楊梅天成地區教學醫院，以及 2025 年新設的中壢天祥 AI 智慧醫院。\n天成醫療體系自 2016 年起成立「金色年代長照機構」並陸續建置長照版圖，於 2017 年起整合醫療與照護資源，正式實踐「醫養合一」的一條龍服務模式。\n2017 年在中壢天晟醫院旁開設第一家日間照顧中心，以醫院為醫療後盾，串聯起「醫療」與「長期照護」的無縫銜接。\n龍岡日照中心為全國首創日照結合麥當勞\n2019 年正式獲准為桃園市首家「長照社團法人」，進一步擴大社區與住宿型長照服務規模\n2019 年正式獲准成為桃園市首家「長照社團法人」，進一步擴大社區與住宿型長照服務規模\n旗下設有長照住宿型機構、日間照顧中心及長照 A 單位（社區整合型服務中心），提供從健康促進、失智照護到重度失能的多層級照護。5G 居家照護服務\n將醫療與長照資源帶入家庭，涵蓋居家醫療、居家護理、居家復健、居家藥事與居家照顧服務，減少長輩與家屬往返醫院的奔波\n長照是國際化、科技化和產業化的，金色年代長照社團法人發展至今有 9 家日間照顧中心與 8 家長照住宿型機構。2026 年動工興建長照建築美學的中壢金色年代青埔壹號苑，共 1000 床，提供實踐長者新型態優質的生活美學空間",
       "at": [
         0.01,
         0.05
@@ -1824,7 +1824,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const sayOf = d => [d.title, d.text].filter(Boolean).join('。\n');
   const descList = items => `${SAY_ALL}<ol class="d-list">${numbered(items).map(({ d, n }) => d.lead
     ? `<li class="d-lead"><div><div class="d-head"><h3>${esc(d.title || '')}</h3>${sayBtn(sayOf(d))}</div>${paras(d.text)}</div></li>`
-    : `<li><span class="d-num">${n}</span><div><div class="d-head"><h3>${esc(d.title || '')}</h3>${sayBtn(sayOf(d))}</div>${paras(d.text)}</div></li>`).join('')}</ol>`;
+    : `<li><span class="d-num">${plainNo(n)}</span><div><div class="d-head"><h3>${esc(d.title || '')}</h3>${sayBtn(sayOf(d))}</div>${paras(d.text)}</div></li>`).join('')}</ol>`;
   // ---------- 語音朗讀（瀏覽器內建）：整個網站共用一個朗讀器，另開的原圖視窗也用它 ----------
   //   - 挑最自然的中文語音：Edge 的 Natural／Online、Apple 的 Premium／Enhanced、Google 國語優先，台灣中文優先
   //   - 唸之前把書面符號改成口語（『』拿掉、——／（）／： 變停頓、＋ 唸「加」、1. 唸「第一」…），一句一句唸，停頓比較自然
@@ -1930,8 +1930,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   bindTTS(document);
   const VOICE_BTN = `<button type="button" class="tts-toggle" aria-label="語音解說開關">🔊</button>`;
   const PREFER_LB = matchMedia('(pointer: coarse)').matches;   // 手機平板：大圖在同一頁放大（語音才穩、回上一頁也直覺）
+  // 2026-12-02 文董：編號圓圈要更明顯 → 圈裡直接寫阿拉伯數字（⑥→6、③-1→3-1），紅底白字、放大
+  const plainNo = n => String(n).replace(/[\u2460-\u2473]/g, c => c.charCodeAt(0) - 0x245F).replace(/[\u3251-\u325F]/g, c => c.charCodeAt(0) - 0x3251 + 21);
   const descPins = items => numbered(items).map(({ d, n }) => !d.lead && d.at
-    ? `<span class="d-pin" data-u="${+d.at[0] || 0}" data-v="${+d.at[1] || 0}">${n}</span>` : '').join('');
+    ? `<span class="d-pin" data-u="${+d.at[0] || 0}" data-v="${+d.at[1] || 0}">${plainNo(n)}</span>` : '').join('');
   // 編號圓圈依圖片實際顯示位置擺放（圖片縮放、切換原尺寸後都對得上）
   const PLACE_PINS = `function placePins(fig){var img=fig.querySelector('img');if(!img)return;fig.querySelectorAll('.d-pin').forEach(function(p){
 p.style.left=(img.offsetLeft+p.dataset.u*img.offsetWidth)+'px';p.style.top=(img.offsetTop-p.offsetHeight-7)+'px';});}`;
@@ -1952,7 +1954,7 @@ header span{color:#9aa4b2;margin-left:8px}
 .tts-toggle{flex:none;margin-left:auto;width:40px;height:40px;border-radius:50%;border:1px solid #c9a55a;background:transparent;color:#c9a55a;font-size:18px;cursor:pointer;padding:0}
 .tts-toggle.on{background:rgba(201,165,90,.18)}.no-tts .tts-toggle{display:none}
 main{display:flex;gap:20px;justify-content:center;align-items:flex-start;padding:16px}
-.fig{position:relative;flex:0 1 auto;min-width:0;max-width:100%;overflow:auto;padding-top:${items.some(d => d.at) ? 48 : 0}px}
+.fig{position:relative;flex:0 1 auto;min-width:0;max-width:100%;overflow:auto;padding-top:${items.some(d => d.at) ? 64 : 0}px}
 img{display:block;max-width:100%;max-height:calc(100vh - ${items.some(d => d.at) ? 128 : 80}px);object-fit:contain;cursor:zoom-in;box-shadow:0 6px 30px rgba(0,0,0,.5)}
 img.full{max-width:none;max-height:none;cursor:zoom-out}
 aside{flex:none;width:360px;max-height:calc(100vh - 80px);overflow-y:auto;background:#1c2027;border:1px solid #2f3540;border-radius:10px;padding:14px 16px;box-sizing:border-box}
@@ -1965,8 +1967,8 @@ aside h2{margin:0 0 4px;font-size:15px;color:#c9a55a}aside .hint{margin:0;color:
 .d-say{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid rgba(201,165,90,.7);background:transparent;color:#c9a55a;font-size:14px;cursor:pointer;padding:0}
 .d-tools{margin:10px 0 0}.d-sayall{border:1px solid #c9a55a;background:rgba(201,165,90,.15);color:#e8d3a3;border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer}
 .d-say.on,.d-sayall.on{background:#c9a55a;color:#1b1405}.no-tts .d-say,.no-tts .d-sayall,.no-tts .d-tools,.tts-off .d-say,.tts-off .d-sayall,.tts-off .d-tools{display:none}
-.d-num,.d-pin{flex:none;min-width:26px;width:auto;padding:0 5px;box-sizing:border-box;height:26px;border-radius:13px;white-space:nowrap;background:#c9a55a;color:#1b1405;font-weight:700;font-size:14px;display:grid;place-items:center}
-.d-pin{position:absolute;left:-99px;min-width:32px;height:32px;border-radius:16px;font-size:16px;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.5);pointer-events:none}
+.d-num,.d-pin{flex:none;min-width:32px;width:auto;padding:0 7px;box-sizing:border-box;height:32px;border-radius:16px;white-space:nowrap;background:#d62828;color:#fff;font-weight:900;font-size:18px;border:2px solid #fff;display:grid;place-items:center}
+.d-pin{position:absolute;left:-99px;min-width:46px;height:46px;border-radius:23px;font-size:26px;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.55);pointer-events:none}
 .d-pin::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-5px;border:5px solid transparent;border-top-color:#fff;border-bottom:0}
 @media (max-width:900px){main{flex-direction:column;align-items:stretch}aside{width:auto;max-height:none}img{max-height:70vh}}</style></head>
 <body><header><button id="back" type="button">← 回 3D 展場</button><div class="t">${esc(title)}<span>點圖片可切換原尺寸</span></div>${items.length ? VOICE_BTN : ''}</header><main><div class="fig"><img src="${f.src}" alt="${esc(f.name)}">${descPins(items)}</div>${items.length
